@@ -96,6 +96,10 @@ lib/
 │   ├── repositoriesImpl/ # 에러 경계 · LLM 응답 검증
 │   └── services/      # remotes(Functions, Firestore, Auth), local
 └── di/                # Service · Repository · UseCase provider 조립
+test/
+├── data/              # Repository 단위 테스트 (LLM 응답 파서 검증)
+├── fixtures/          # 테스트용 모델·LLM 응답 JSON
+└── mock/              # mocktail Service mock
 functions/             # Cloud Functions (TypeScript) — AI 프록시와 호출 가드
 ```
 
@@ -211,13 +215,13 @@ functions/             # Cloud Functions (TypeScript) — AI 프록시와 호출
 
 ### 아쉬웠던 것
 
-**테스트 코드가 없다**
+**테스트를 출시 뒤에야 작성했다**
 
-테스트하기 쉬운 구조를 만들어 놓고도 실제 테스트는 거의 작성하지 못했습니다. LLM이 숫자를 문자열로 보내 진단이 멈춘 문제도 실기기에서 처음 발견했고, 고친 뒤에도 같은 문제가
-다시 생기지 않는다는 걸 보장할 테스트가 없습니다.
+테스트하기 쉬운 구조를 만들어 놓고도 출시 전까지 테스트는 거의 작성하지 못했습니다. LLM이 숫자를 문자열로 보내 진단이 멈춘 문제도 실기기에서 처음 발견했습니다.
 
 - **원인**: 확인을 실기기에서 직접 눌러보는 방식에 의존했고, 테스트는 "기능을 다 만들고 나서"로 계속 미뤘습니다.
-- **다음에는**: 버그를 고칠 때는 **재현 테스트를 먼저** 쓰는 것을 규칙으로 하고, GitHub Actions로 push마다 `flutter test`를 자동 실행합니다.
+- **지금**: 버그가 가장 많이 나온 LLM 응답 파서부터 단위 테스트를 작성하고 있습니다. 진단 Repository는 형식 보정·화이트리스트·범위 검증 규칙을 75개 테스트로 고정했고, 그 과정에서 쓰지 않던 필드(confidence)가 진단 전체를 실패시킬 수 있다는 걸 발견해 제거했습니다.
+- **다음에는**: 버그를 고칠 때는 **재현 테스트를 먼저** 쓰고, 문제 출제 파서·프롬프트 빌더 테스트를 이어서 작성한 뒤 GitHub Actions로 push마다 `flutter test`를 자동 실행합니다.
 
 <br>
 
