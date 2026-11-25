@@ -12,4 +12,12 @@ class PreferenceService {
   Future<void> setPushNotificationEnabled(bool value) async {
     await _prefs.setBool('push_notification_enabled', value);
   }
+
+  Future<int> getDismissedUpdateBuild() async {
+    return _prefs.getInt('dismissed_update_build') ?? 0;
+  }
+
+  Future<void> setDismissedUpdateBuild(int build) async {
+    await _prefs.setInt('dismissed_update_build', build);
+  }
 }
