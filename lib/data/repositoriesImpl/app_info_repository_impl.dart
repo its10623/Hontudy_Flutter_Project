@@ -17,4 +17,13 @@ class AppInfoRepositoryImpl implements AppInfoRepository {
       return appVersion.version;
     });
   }
+
+  @override
+  AsyncResult<int> fetchBuildNumber() async {
+    return guardAsync(() async {
+      final appVersion = await _appInfo.fetchAppVersion();
+
+      return int.parse(appVersion.buildNumber);
+    });
+  }
 }
