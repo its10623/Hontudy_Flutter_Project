@@ -273,6 +273,54 @@ final class AppInfoRepositoryProvider
 
 String _$appInfoRepositoryHash() => r'abe3a56c7c704448b2065cd132d5d61454334dbe';
 
+@ProviderFor(appUpdateRepository)
+final appUpdateRepositoryProvider = AppUpdateRepositoryProvider._();
+
+final class AppUpdateRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AppUpdateRepository,
+          AppUpdateRepository,
+          AppUpdateRepository
+        >
+    with $Provider<AppUpdateRepository> {
+  AppUpdateRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'appUpdateRepositoryProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$appUpdateRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<AppUpdateRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  AppUpdateRepository create(Ref ref) {
+    return appUpdateRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AppUpdateRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AppUpdateRepository>(value),
+    );
+  }
+}
+
+String _$appUpdateRepositoryHash() =>
+    r'a3b694989e08822d15e013c58009cca33b5cf44f';
+
 @ProviderFor(supportRepository)
 final supportRepositoryProvider = SupportRepositoryProvider._();
 

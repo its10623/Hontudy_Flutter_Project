@@ -186,6 +186,54 @@ final class PreferencesServiceProvider
 String _$preferencesServiceHash() =>
     r'2cbf48212cf2e58d1ddfb1780d08e7493a53ec48';
 
+@ProviderFor(remoteConfigService)
+final remoteConfigServiceProvider = RemoteConfigServiceProvider._();
+
+final class RemoteConfigServiceProvider
+    extends
+        $FunctionalProvider<
+          RemoteConfigService,
+          RemoteConfigService,
+          RemoteConfigService
+        >
+    with $Provider<RemoteConfigService> {
+  RemoteConfigServiceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'remoteConfigServiceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$remoteConfigServiceHash();
+
+  @$internal
+  @override
+  $ProviderElement<RemoteConfigService> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  RemoteConfigService create(Ref ref) {
+    return remoteConfigService(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(RemoteConfigService value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<RemoteConfigService>(value),
+    );
+  }
+}
+
+String _$remoteConfigServiceHash() =>
+    r'5226899de2561abbd7f8bc74feb389782fdf1034';
+
 @ProviderFor(appInfoService)
 final appInfoServiceProvider = AppInfoServiceProvider._();
 
