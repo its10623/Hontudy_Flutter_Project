@@ -200,3 +200,51 @@ final class DetermineNextRouteUseCaseProvider
 
 String _$determineNextRouteUseCaseHash() =>
     r'5f2caa8aef5133b101e124f3a39564d40242703c';
+
+@ProviderFor(checkAppUpdateUseCase)
+final checkAppUpdateUseCaseProvider = CheckAppUpdateUseCaseProvider._();
+
+final class CheckAppUpdateUseCaseProvider
+    extends
+        $FunctionalProvider<
+          CheckAppUpdateUseCase,
+          CheckAppUpdateUseCase,
+          CheckAppUpdateUseCase
+        >
+    with $Provider<CheckAppUpdateUseCase> {
+  CheckAppUpdateUseCaseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'checkAppUpdateUseCaseProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$checkAppUpdateUseCaseHash();
+
+  @$internal
+  @override
+  $ProviderElement<CheckAppUpdateUseCase> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  CheckAppUpdateUseCase create(Ref ref) {
+    return checkAppUpdateUseCase(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(CheckAppUpdateUseCase value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<CheckAppUpdateUseCase>(value),
+    );
+  }
+}
+
+String _$checkAppUpdateUseCaseHash() =>
+    r'06c59f010ff5b5bb478097332f82991eb8004398';

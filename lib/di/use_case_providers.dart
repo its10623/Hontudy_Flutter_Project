@@ -1,3 +1,4 @@
+import 'package:hontudy/domain/use_cases/check_app_update_use_case.dart';
 import 'package:hontudy/domain/use_cases/delete_account_use_case.dart';
 import 'package:hontudy/domain/use_cases/determine_next_route_use_case.dart';
 import 'package:hontudy/domain/use_cases/submit_quiz_answer_use_case.dart';
@@ -39,5 +40,13 @@ DetermineNextRouteUseCase determineNextRouteUseCase(Ref ref) {
   return DetermineNextRouteUseCase(
     userRepository: ref.watch(userRepositoryProvider),
     diagnosisRepository: ref.watch(diagnosisRepositoryProvider),
+  );
+}
+
+@riverpod
+CheckAppUpdateUseCase checkAppUpdateUseCase(Ref ref) {
+  return CheckAppUpdateUseCase(
+    appInfoRepository: ref.watch(appInfoRepositoryProvider),
+    appUpdateRepository: ref.watch(appUpdateRepositoryProvider),
   );
 }
