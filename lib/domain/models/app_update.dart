@@ -6,3 +6,5 @@ class AppUpdatePolicy {
 
   const AppUpdatePolicy({required this.minBuild, required this.latestBuild});
 }
+
+typedef AppUpdateStatus = ({AppUpdateRequirement requirement, int latestBuild});
