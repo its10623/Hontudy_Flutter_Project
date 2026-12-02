@@ -1,7 +1,12 @@
 import 'package:hontudy/presentation/views/route/app_router.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
+import 'package:hontudy/domain/models/app_update.dart';
 import 'package:hontudy/domain/use_cases/determine_next_route_use_case.dart';
+import 'package:hontudy/presentation/core/store_link.dart';
+import 'package:hontudy/presentation/state/splash_state.dart';
+import 'package:hontudy/presentation/views/component/dialog_widget.dart';
+import 'package:hontudy/presentation/views/component/primary_button.dart';
 import 'package:hontudy/presentation/viewmodels/splash_viewmodel.dart';
 import 'package:hontudy/presentation/views/component/error_dialog.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,20 +21,19 @@ class SplashPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.listen<AsyncValue<NextRoute>>(splashViewModelProvider, (
+    ref.listen<AsyncValue<SplashState>>(splashViewModelProvider, (
       previous,
       next,
     ) {
-      next.whenData((route) {
-        Router.neglect(
-          context,
-          () => context.go(switch (route) {
-            NextRoute.needsSignIn ||
-            NextRoute.needsTermsAgreement => AppRoutes.signIn,
-            NextRoute.needDiagnosis => AppRoutes.diagnosis,
-            NextRoute.ready => AppRoutes.home,
-          }),
-        );
+      next.whenData((splash) {
+        switch (splash.updateStatus.requirement) {
+          case AppUpdateRequirement.required:
+            return;
+          case AppUpdateRequirement.recommended:
+            _showRecommendedUpdateDialog(context, ref, splash.nextRoute);
+          case AppUpdateRequirement.none:
+            _goNext(context, splash.nextRoute);
+        }
       });
       if (next is AsyncError) {
         ErrorDialog.show(
@@ -41,6 +45,10 @@ class SplashPage extends ConsumerWidget {
         );
       }
     });
+    final isUpdateRequired =
+        ref.watch(splashViewModelProvider).value?.updateStatus.requirement ==
+        AppUpdateRequirement.required;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
@@ -77,40 +85,135 @@ class SplashPage extends ConsumerWidget {
               bottom: 320,
               child: _Circle(8, AppColors.splashYellow),
             ),
-            Center(
+            if (isUpdateRequired)
+              const _ForceUpdateContent()
+            else
+              Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SvgPicture.asset(
+                      'assets/mascot/mascot_white_happy.svg',
+                      width: 132,
+                      height: 132,
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      '혼터디',
+                      style: TextType.displayLarge.copyWith(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.onPrimary,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      '혼자서도 끝까지 가는\nIT 전공 지식 훈련',
+                      textAlign: TextAlign.center,
+                      style: TextType.bodyLarge.copyWith(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        height: 1.55,
+                        color: AppColors.onPrimary.withAlpha(209),
+                      ),
+                    ),
+                    const SizedBox(height: 54),
+                    const _LoadingDots(),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+void _goNext(BuildContext context, NextRoute route) {
+  Router.neglect(
+    context,
+    () => context.go(switch (route) {
+      NextRoute.needsSignIn ||
+      NextRoute.needsTermsAgreement => AppRoutes.signIn,
+      NextRoute.needDiagnosis => AppRoutes.diagnosis,
+      NextRoute.ready => AppRoutes.home,
+    }),
+  );
+}
+
+void _showRecommendedUpdateDialog(
+  BuildContext context,
+  WidgetRef ref,
+  NextRoute route,
+) {
+  showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (dialogContext) => DialogWidget(
+      title: '새 버전이 나왔어요',
+      content: '더 나아진 혼터디를 만나 보세요',
+      secondaryText: '나중에',
+      secondaryOnPressed: () {
+        Navigator.of(dialogContext).pop();
+        ref.read(splashViewModelProvider.notifier).dismissUpdate();
+        _goNext(context, route);
+      },
+      primaryText: '업데이트',
+      primaryOnPressed: () {
+        Navigator.of(dialogContext).pop();
+        openStorePage();
+        _goNext(context, route);
+      },
+    ),
+  );
+}
+
+class _ForceUpdateContent extends StatelessWidget {
+  const _ForceUpdateContent();
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+        child: Column(
+          children: [
+            Expanded(
               child: Column(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   SvgPicture.asset(
-                    'assets/mascot/mascot_white_happy.svg',
-                    width: 132,
-                    height: 132,
+                    'assets/mascot/mascot_white_think.svg',
+                    width: 120,
+                    height: 120,
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    '혼터디',
+                    '업데이트가 필요해요',
                     style: TextType.displayLarge.copyWith(
-                      fontSize: 34,
+                      fontSize: 26,
                       fontWeight: FontWeight.w800,
                       color: AppColors.onPrimary,
-                      letterSpacing: -0.5,
                     ),
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    '혼자서도 끝까지 가는\nIT 전공 지식 훈련',
+                    '원활한 이용을 위해\n최신 버전으로 업데이트해 주세요',
                     textAlign: TextAlign.center,
                     style: TextType.bodyLarge.copyWith(
                       fontSize: 15,
-                      fontWeight: FontWeight.w500,
                       height: 1.55,
                       color: AppColors.onPrimary.withAlpha(209),
                     ),
                   ),
-                  const SizedBox(height: 54),
-                  const _LoadingDots(),
                 ],
               ),
+            ),
+            const PrimaryButton(
+              onPressed: openStorePage,
+              text: '업데이트하기',
+              color: ButtonColor.surface,
             ),
           ],
         ),
