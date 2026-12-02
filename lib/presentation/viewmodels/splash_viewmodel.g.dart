@@ -13,7 +13,7 @@ part of 'splash_viewmodel.dart';
 final splashViewModelProvider = SplashViewModelProvider._();
 
 final class SplashViewModelProvider
-    extends $AsyncNotifierProvider<SplashViewModel, NextRoute> {
+    extends $AsyncNotifierProvider<SplashViewModel, SplashState> {
   SplashViewModelProvider._()
     : super(
         from: null,
@@ -33,19 +33,19 @@ final class SplashViewModelProvider
   SplashViewModel create() => SplashViewModel();
 }
 
-String _$splashViewModelHash() => r'd879909a30cf14e61c62e533e178ab6e7ca36a41';
+String _$splashViewModelHash() => r'5ed22037db2dc50556be9b9b6c1fd4490c8a15fc';
 
-abstract class _$SplashViewModel extends $AsyncNotifier<NextRoute> {
-  FutureOr<NextRoute> build();
+abstract class _$SplashViewModel extends $AsyncNotifier<SplashState> {
+  FutureOr<SplashState> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<NextRoute>, NextRoute>;
+    final ref = this.ref as $Ref<AsyncValue<SplashState>, SplashState>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<AsyncValue<NextRoute>, NextRoute>,
-              AsyncValue<NextRoute>,
+              AnyNotifier<AsyncValue<SplashState>, SplashState>,
+              AsyncValue<SplashState>,
               Object?,
               Object?
             >;
