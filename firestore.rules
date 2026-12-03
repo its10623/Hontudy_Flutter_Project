@@ -21,7 +21,7 @@ service cloud.firestore {
     function isValidReport(data) {
       return data.keys().hasOnly([
           'uid', 'userPrompt', 'aiResponse', 'reportReason', 'quiz',
-          'reportScreen', 'description', 'appVersion', 'timestamp'
+          'reportScreen', 'description', 'appVersion', 'timestamp', 'expireAt'
         ])
         && data.keys().hasAll([
           'uid', 'userPrompt', 'aiResponse', 'reportReason',
@@ -37,7 +37,10 @@ service cloud.firestore {
         && (data.description == null || isBoundedString(data.description, 500))
         && (data.quiz == null || data.quiz is map)
         && isBoundedString(data.appVersion, 20)
-        && data.timestamp is timestamp;
+        && data.timestamp is timestamp
+        && (!('expireAt' in data)
+          || (data.expireAt is timestamp
+            && data.expireAt <= request.time + duration.value(400, 'd')));
     }
 
     match /users/{uid} {
