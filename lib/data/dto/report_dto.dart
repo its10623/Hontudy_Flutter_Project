@@ -18,6 +18,8 @@ class ReportDto {
   final String appVersion;
   @TimestampConverter()
   final DateTime timestamp;
+  @TimestampConverter()
+  final DateTime expireAt;
 
   ReportDto({
     required this.uid,
@@ -25,6 +27,7 @@ class ReportDto {
     required this.aiResponse,
     required this.reportReason,
     required this.timestamp,
+    required this.expireAt,
     this.description,
     required this.appVersion,
     this.quiz,
@@ -38,6 +41,8 @@ class ReportDto {
 }
 
 class ReportMapper {
+  static const retention = Duration(days: 365);
+
   static Report toDomain(ReportDto dto) {
     return Report(
       userPrompt: dto.userPrompt,
@@ -60,6 +65,7 @@ class ReportMapper {
       quiz: model.quiz == null ? null : QuizMapper.toDto(model.quiz!),
       description: model.description,
       timestamp: model.timestamp,
+      expireAt: model.timestamp.add(retention),
       appVersion: appVersion,
     );
   }

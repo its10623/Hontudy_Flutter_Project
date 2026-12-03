@@ -12,6 +12,7 @@ ReportDto _$ReportDtoFromJson(Map<String, dynamic> json) => ReportDto(
   aiResponse: json['aiResponse'] as String,
   reportReason: $enumDecode(_$ReportReasonEnumMap, json['reportReason']),
   timestamp: const TimestampConverter().fromJson(json['timestamp'] as Object),
+  expireAt: const TimestampConverter().fromJson(json['expireAt'] as Object),
   description: json['description'] as String?,
   appVersion: json['appVersion'] as String,
   quiz: json['quiz'] == null
@@ -30,6 +31,7 @@ Map<String, dynamic> _$ReportDtoToJson(ReportDto instance) => <String, dynamic>{
   'description': instance.description,
   'appVersion': instance.appVersion,
   'timestamp': const TimestampConverter().toJson(instance.timestamp),
+  'expireAt': const TimestampConverter().toJson(instance.expireAt),
 };
 
 const _$ReportReasonEnumMap = {
