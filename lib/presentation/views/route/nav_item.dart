@@ -34,7 +34,7 @@ class _NavItemState extends State<NavItem> {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: context.colors.surfaceContainerLowest,
+      type: MaterialType.transparency,
       borderRadius: widget.horizontal ? AppShape.option : AppShape.floating,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
