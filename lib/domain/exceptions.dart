@@ -59,6 +59,15 @@ class ServerException implements Exception {
   String toString() => 'ServerException: $cause';
 }
 
+class AiResponseFormatException implements Exception {
+  final Object cause;
+
+  AiResponseFormatException(this.cause);
+
+  @override
+  String toString() => 'AiResponseFormatException: $cause';
+}
+
 class UnknownException implements Exception {
   final Object cause;
 
