@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:hontudy/domain/models/category_scheme.dart';
+import 'package:hontudy/data/llm_json.dart';
 import 'package:hontudy/data/llm_plain_text.dart';
 import 'package:hontudy/data/prompt_builder.dart';
 import 'package:hontudy/data/result_guard.dart';
@@ -68,20 +69,18 @@ class QuizRepositoryImpl implements QuizRepository {
   /// 보기 수나 정답 번호가 맞지 않으면 화면에 그리지 않도록 거부.
   QuizContent _singleChoiceFromJson(
     Map<String, dynamic> json,
-    Map<String, dynamic>? widgetContent,
+    Map<Object?, Object?>? widgetContent,
   ) {
-    final rawOptions =
-        (json['choices'] ?? widgetContent?['options']) as List<dynamic>?;
-    final rawIndex =
-        (json['correct_index'] ?? widgetContent?['correctIndex']) as num?;
+    final rawOptions = json['choices'] ?? widgetContent?['options'];
+    final rawIndex = json['correct_index'] ?? widgetContent?['correctIndex'];
 
-    if (rawOptions == null || rawOptions.length < 2 || rawOptions.length > 5) {
+    if (rawOptions is! List || rawOptions.length < 2 || rawOptions.length > 5) {
       throw FormatException('객관식 보기 수가 올바르지 않음: $rawOptions');
     }
     final options = rawOptions
         .map((option) => llmPlainText(option.toString()))
         .toList();
-    final correctIndex = rawIndex?.toInt();
+    final correctIndex = rawIndex is num ? rawIndex.toInt() : null;
     if (correctIndex == null ||
         correctIndex < 0 ||
         correctIndex >= options.length) {
@@ -94,9 +93,9 @@ class QuizRepositoryImpl implements QuizRepository {
   }
 
   Future<Quiz> _quizFromJson(Map<String, dynamic> json) async {
-    final category = json['category'] as Map<String, dynamic>;
-    final widgetType = json['widget_type'] as String;
-    final widgetContent = json['widget_content'] as Map<String, dynamic>?;
+    final category = json.read<Map>('category');
+    final widgetType = json.read<String>('widget_type');
+    final widgetContent = json.readOrNull<Map>('widget_content');
 
     final quizContent = switch (widgetType) {
       'single_choice_question' => _singleChoiceFromJson(json, widgetContent),
@@ -104,12 +103,12 @@ class QuizRepositoryImpl implements QuizRepository {
       'code_block' ||
       'image_diagram' ||
       'math_formula' => const QuizContent.shortAnswer(),
-      _ => throw Exception('알 수 없는 widget_type: $widgetType'),
+      _ => throw FormatException('알 수 없는 widget_type: $widgetType'),
     };
 
     final referenceAnswer = quizContent is SingleChoiceContent
         ? quizContent.options[quizContent.correctIndex]
-        : llmPlainText(json['reference_answer'] as String? ?? '');
+        : llmPlainText(json.readOrNull<String>('reference_answer') ?? '');
 
     final imageUrl = widgetType == 'image_diagram'
         ? await _requiredImageUrl(widgetContent?['image_prompt'])
@@ -117,13 +116,13 @@ class QuizRepositoryImpl implements QuizRepository {
 
     return Quiz(
       qid: const Uuid().v4(),
-      questionText: llmPlainText(json['question_text'] as String),
+      questionText: llmPlainText(json.read<String>('question_text')),
       category: Category(
         main: _mainCategoryFromJson(category['main']),
-        topic: category['topic'] as String,
-        subTopic: category['subtopic'] as String,
+        topic: category.read<String>('topic'),
+        subTopic: category.read<String>('subtopic'),
       ),
-      difficulty: json['difficulty'] as String,
+      difficulty: json.read<String>('difficulty'),
       referenceAnswer: referenceAnswer,
       quizContent: quizContent,
       codeSnippet:
@@ -136,17 +135,17 @@ class QuizRepositoryImpl implements QuizRepository {
   }
 
   Future<QuizFeedback> _quizFeedbackFromJson(Map<String, dynamic> json) async {
-    final imagePrompt = json['image_prompt'] as String?;
+    final imagePrompt = json.readOrNull<String>('image_prompt');
     final imageUrl = imagePrompt == null
         ? null
         : await _optionalImageUrl(imagePrompt);
 
     final isOffTopic = json['is_off_topic'] == true;
     return QuizFeedback(
-      isCorrect: !isOffTopic && json['is_correct'] as bool,
+      isCorrect: !isOffTopic && json.read<bool>('is_correct'),
       isOffTopic: isOffTopic,
-      feedbackText: llmPlainText(json['feedback_text'] as String),
-      keyPoint: llmPlainTextOrNull(json['key_point'] as String?),
+      feedbackText: llmPlainText(json.read<String>('feedback_text')),
+      keyPoint: llmPlainTextOrNull(json.readOrNull<String>('key_point')),
       imageUrl: imageUrl,
       codeSnippet: _codeSnippetFromJson(json['code_block']),
     );
