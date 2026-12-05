@@ -91,7 +91,7 @@ void main() {
       test('필드 없으면 실패한다', () async {
         final json = Map.of(classificationJson())..remove(field);
         final result = await classify(json);
-        expect(result.exceptionOrNull(), isA<UnknownException>());
+        expect(result.exceptionOrNull(), isA<AiResponseFormatException>());
       });
     }
 
@@ -132,7 +132,7 @@ void main() {
             classificationJson(difficultyScore: input),
           );
 
-          expect(result.exceptionOrNull(), isA<UnknownException>());
+          expect(result.exceptionOrNull(), isA<AiResponseFormatException>());
         });
       }
 
@@ -234,7 +234,7 @@ void main() {
           final result = (await classify(
             classificationJson(reasoning: input),
           ));
-          expect(result.exceptionOrNull(), isA<UnknownException>());
+          expect(result.exceptionOrNull(), isA<AiResponseFormatException>());
         });
       }
 
@@ -292,7 +292,7 @@ void main() {
             diagnosisTurnJson(nextAction: input),
           );
 
-          expect(result.exceptionOrNull(), isA<UnknownException>());
+          expect(result.exceptionOrNull(), isA<AiResponseFormatException>());
         });
       }
 
@@ -300,7 +300,7 @@ void main() {
         final json = Map.of(diagnosisTurnJson())..remove('next_action');
 
         final result = await requestTurn(json);
-        expect(result.exceptionOrNull(), isA<UnknownException>());
+        expect(result.exceptionOrNull(), isA<AiResponseFormatException>());
       });
     });
 
@@ -369,7 +369,7 @@ void main() {
               diagnosisTurnJson(widgetType: input),
             );
 
-            expect(result.exceptionOrNull(), isA<UnknownException>());
+            expect(result.exceptionOrNull(), isA<AiResponseFormatException>());
           });
         }
       });
@@ -391,7 +391,7 @@ void main() {
             diagnosisTurnJson(widgetType: 'choice_chips', widgetContent: input),
           );
 
-          expect(result.exceptionOrNull(), isA<UnknownException>());
+          expect(result.exceptionOrNull(), isA<AiResponseFormatException>());
         });
       }
 
@@ -400,7 +400,7 @@ void main() {
           diagnosisTurnJson(widgetType: 'summary_confirm', widgetContent: {}),
         );
 
-        expect(result.exceptionOrNull(), isA<UnknownException>());
+        expect(result.exceptionOrNull(), isA<AiResponseFormatException>());
       });
 
       test('"summary_confirm"인데 reasoning이 없으면 실패한다', () async {
@@ -412,7 +412,7 @@ void main() {
           ),
         );
 
-        expect(result.exceptionOrNull(), isA<UnknownException>());
+        expect(result.exceptionOrNull(), isA<AiResponseFormatException>());
       });
 
       test('보기형 위젯은 reasoning이 없어도 성공한다', () async {
@@ -451,7 +451,7 @@ void main() {
             diagnosisTurnJson(questionText: input),
           );
 
-          expect(result.exceptionOrNull(), isA<UnknownException>());
+          expect(result.exceptionOrNull(), isA<AiResponseFormatException>());
         });
       }
 
@@ -459,7 +459,7 @@ void main() {
         final json = Map.of(diagnosisTurnJson())..remove('question_text');
 
         final result = await requestTurn(json);
-        expect(result.exceptionOrNull(), isA<UnknownException>());
+        expect(result.exceptionOrNull(), isA<AiResponseFormatException>());
       });
     });
   });

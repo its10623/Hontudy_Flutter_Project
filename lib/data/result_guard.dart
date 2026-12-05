@@ -45,6 +45,8 @@ Future<ResultDart<S, Exception>> guardAsync<S extends Object>(
 
     // unauthenticated / permission-denied(App Check 실패 포함) 등
     return Failure(UnknownException(e));
+  } on FormatException catch (e) {
+    return Failure(AiResponseFormatException(e));
   } catch (e) {
     return Failure(UnknownException(e));
   }

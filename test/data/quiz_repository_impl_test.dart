@@ -144,13 +144,13 @@ void main() {
           quizJson(widgetType: 'drag_and_drop'),
         );
 
-        expect(error, isA<UnknownException>());
+        expect(error, isA<AiResponseFormatException>());
       });
 
       test('값이 없으면 실패한다', () async {
         final error = await requestQuizErrorWith(quizJson(widgetType: null));
 
-        expect(error, isA<UnknownException>());
+        expect(error, isA<AiResponseFormatException>());
       });
 
       test('주관식에 reference_answer가 없으면 빈 문자열이다', () async {
@@ -206,7 +206,7 @@ void main() {
             singleChoiceJson(choices: choices, correctIndex: 0),
           );
 
-          expect(error, isA<UnknownException>());
+          expect(error, isA<AiResponseFormatException>());
         });
       }
 
@@ -216,7 +216,7 @@ void main() {
             singleChoiceJson(correctIndex: correctIndex),
           );
 
-          expect(error, isA<UnknownException>());
+          expect(error, isA<AiResponseFormatException>());
         });
       }
     });
@@ -238,7 +238,7 @@ void main() {
       test('목록 밖 주제면 실패한다', () async {
         final error = await requestQuizErrorWith(quizJson(main: '요리'));
 
-        expect(error, isA<UnknownException>());
+        expect(error, isA<AiResponseFormatException>());
       });
     });
 
