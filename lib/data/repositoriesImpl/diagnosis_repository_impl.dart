@@ -1,4 +1,5 @@
 import 'package:hontudy/data/dto/diagnosis_profile_dto.dart';
+import 'package:hontudy/data/llm_json.dart';
 import 'package:hontudy/data/prompt_builder.dart';
 import 'package:hontudy/data/result_guard.dart';
 import 'package:hontudy/data/services/remotes/auth_service.dart';
@@ -162,33 +163,37 @@ class DiagnosisRepositoryImpl implements DiagnosisRepository {
         ),
         timestamp: DateTime.now(),
       ),
-      backgroundDetail: json['background_detail'] as String?,
-      reasoning: json['reasoning'] as String,
+      backgroundDetail: json.readOrNull<String>('background_detail'),
+      reasoning: json.read<String>('reasoning'),
     );
   }
 
   DiagnosisTurn _diagnosisTurnFromJson(Map<String, dynamic> json) {
-    final raw = json['next_action'] as String;
+    final raw = json.read<String>('next_action');
     final nextAction = DiagnosisNextAction.values.firstWhere(
       (next) => next.jsonValue == raw,
       orElse: () => throw FormatException('모르는 NextAction 값: $raw'),
     );
     return DiagnosisTurn(
       nextAction: nextAction,
-      questionText: json['question_text'] as String,
+      questionText: json.read<String>('question_text'),
       diagnosisContent: switch (json['widget_type']) {
         'free_text_input' => const DiagnosisContent.freeTextInput(),
         'choice_chips' => DiagnosisContent.choiceChips(
-          options: List<String>.from(json['widget_content']['options'] as List),
+          options: json.read<Map>('widget_content').readStrings('options'),
         ),
         'single_choice_list' => DiagnosisContent.singleChoiceList(
-          options: List<String>.from(json['widget_content']['options'] as List),
+          options: json.read<Map>('widget_content').readStrings('options'),
         ),
         'summary_confirm' => DiagnosisContent.summaryConfirm(
-          summaryText: json['widget_content']['summary_text'] as String,
-          reasoningText: json['reasoning'] as String,
+          summaryText: json
+              .read<Map>('widget_content')
+              .read<String>('summary_text'),
+          reasoningText: json.read<String>('reasoning'),
         ),
-        _ => throw Exception('알 수 없는 widget_type: ${json['widget_type']}'),
+        _ => throw FormatException(
+          '알 수 없는 widget_type: ${json['widget_type']}',
+        ),
       },
     );
   }
