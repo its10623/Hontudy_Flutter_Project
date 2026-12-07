@@ -6,6 +6,7 @@
 ![Dart](https://img.shields.io/badge/Dart-3.12-0175C2?logo=dart)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore%20%7C%20Functions-FFCA28?logo=firebase)
 ![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Web-lightgrey)
+[![test](https://github.com/its10623/Hontudy_Flutter_Project/actions/workflows/test.yml/badge.svg)](https://github.com/its10623/Hontudy_Flutter_Project/actions/workflows/test.yml)
 
 [![App Store](https://img.shields.io/badge/App%20Store-다운로드-0D96F6?style=for-the-badge&logo=appstore&logoColor=white)](https://apps.apple.com/kr/app/%ED%98%BC%ED%84%B0%EB%94%94/id6819966224)
 [![Google Play](https://img.shields.io/badge/Google%20Play-다운로드-34A853?style=for-the-badge&logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.smoothsm.hontudy&hl=ko)
