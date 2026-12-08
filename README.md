@@ -59,6 +59,7 @@
 | 서버           | Firebase Cloud Functions (TypeScript, 2nd gen)                                   | API 키 보관과 호출 가드                                                             |
 | 인증 / DB      | Firebase Auth, Firestore, Cloud Storage, App Check                               | Play Integrity / App Attest로 정식 앱에서 온 요청만 허용                            |
 | AI             | OpenAI Chat Completions, Gemini 이미지, Whisper (서버 함수만, 음성 입력 UI 예정) | 모델 ID는 서버 파라미터로 주입해 앱 재배포 없이 교체                                |
+| 테스트 / CI    | `flutter_test`, `mocktail`, GitHub Actions                                       | 계층별로 의존성을 mock으로 바꿔 격리 테스트, push마다 analyze·test 자동 실행        |
 
 <br>
 
@@ -98,9 +99,11 @@ lib/
 │   └── services/      # remotes(Functions, Firestore, Auth), local
 └── di/                # Service · Repository · UseCase provider 조립
 test/
-├── data/              # Repository 단위 테스트 (LLM 응답 파서 검증)
-├── fixtures/          # 테스트용 모델·LLM 응답 JSON
-└── mock/              # mocktail Service mock
+├── data/              # Repository 응답 검증 · guardAsync 에러 분류
+├── domain/usecase/    # 재시도 · 복습 모드 폴백 · 출제 비율
+├── presentation/      # 진단 ViewModel 대화 흐름 · 재시도
+├── fixtures/          # 테스트용 모델 · LLM 응답 JSON
+└── mock/              # mocktail Service · Repository mock
 functions/             # Cloud Functions (TypeScript) — AI 프록시와 호출 가드
 ```
 
@@ -161,6 +164,13 @@ functions/             # Cloud Functions (TypeScript) — AI 프록시와 호출
 - **한계**: 지시와 사용자 입력을 `system`/`user` 역할로 나누지 않고 하나의 `user` 메시지로 보냅니다. 채점 결과를 조작하는 공격은 그
   사용자 자신의 기록에만 영향을 줍니다. 프롬프트가 앱에 있어 함수를 직접 호출하면 입력 쪽 방어는 전부 우회되므로 ([다음 단계](#-다음-단계)), 출력 검증과 서버 상한이 실질적인 방어선입니다.
 
+### 6. 강제 업데이트는 Remote Config 빌드 번호로 판단한다
+
+- **문제**: 1.0.3에서 Firestore SDK 보안 패치를 배포했지만, 이미 설치된 1.0.2에는 최소 버전 확인 코드가 없어 업데이트를 강제할 수단이 없었습니다.
+- **결정**: Remote Config에 `min_build`(보다 낮으면 강제)와 `latest_build`(보다 낮으면 권장)를 두고, 스플래시에서 라우트 판단과 함께 `Future.wait`로 확인해 대기 시간을 늘리지 않습니다. 권장 안내는 "나중에"를 누르면 같은 빌드에 대해 다시 띄우지 않고, 웹은 스토어가 없어 건너뜁니다.
+- **실패 처리**: 정책을 받아오지 못하면 업데이트 없음으로 보고 앱을 그대로 엽니다. 확인 기능이 고장 나도 앱 사용을 막지 않습니다.
+- **상태**: 구현과 단위 테스트를 마쳤고 1.0.4에 포함됩니다. 강제는 확인 코드가 들어간 버전부터 가능하므로, 문제가 생기기 전에 미리 넣어 두는 것이 핵심이었습니다.
+
 <br>
 
 ## 🔧 트러블슈팅
@@ -189,7 +199,21 @@ functions/             # Cloud Functions (TypeScript) — AI 프록시와 호출
   JSON 스키마를 지시해도 LLM 출력의 타입과 값은 보장되지 않습니다.
 - **해결**: Repository의 응답 변환을 **형식은 너그럽게, 의미는 엄격하게** 바꿨습니다. 숫자 파싱과 주제 이름 정규화·별칭은 받아들이고, 범위·화이트리스트를 벗어난 값은 화면에
   그리기 전에 거부하거나 안전한 값으로 보정합니다. 출제 프롬프트에도 기준 주제 목록을 넣어 양쪽에서 막았습니다.
+- **후속**: 필드 타입이 틀리면 `as` 캐스트가 `TypeError`를 던져 코드 버그와 구분되지 않았습니다. 파서를 타입 확인 후 `FormatException`을 던지게 통일하고 `AiResponseFormatException`으로 분류해, AI 응답 문제와 앱 버그를 나눠 볼 수 있게 했습니다.
 - **배운 점**: LLM 응답은 사용자 입력처럼 신뢰 경계 밖의 데이터입니다. 검증을 Repository 한 곳에 모으면 모델이 바뀌어도 데이터 일관성이 유지됩니다.
+
+<br>
+
+## 🧪 테스트
+
+| 계층 | 대상 | 지키는 것 |
+|---|---|---|
+| data (140) | 진단·문제 Repository, `guardAsync` | LLM 응답의 형식 보정·화이트리스트·범위 검증, Firebase 오류 코드 → 도메인 예외 분류 |
+| domain (29) | 문제 출제, 업데이트 확인 UseCase | 출제 개념 고갈 시 제외 키워드를 줄여 재시도, 복습 모드 폴백, 객관식·주관식 비율 |
+| presentation (17) | 진단 ViewModel | 8턴 강제 분류, 범위 밖 답변 3회 리셋, 실패 지점에서만 재시도 |
+
+- **난수 주입**: 출제 형식과 주제를 `Random`으로 고르는 부분은 가짜 `Random`을 넣어 0.59/0.6 같은 경계값을 고정해 검증합니다.
+- **override 지점 한 곳**: provider를 `di/`에 모아 둬서 ViewModel 테스트는 Repository provider 하나만 mock으로 바꾸면 됩니다.
 
 <br>
 
@@ -221,8 +245,8 @@ functions/             # Cloud Functions (TypeScript) — AI 프록시와 호출
 테스트하기 쉬운 구조를 만들어 놓고도 출시 전까지 테스트는 거의 작성하지 못했습니다. LLM이 숫자를 문자열로 보내 진단이 멈춘 문제도 실기기에서 처음 발견했습니다.
 
 - **원인**: 확인을 실기기에서 직접 눌러보는 방식에 의존했고, 테스트는 "기능을 다 만들고 나서"로 계속 미뤘습니다.
-- **지금**: 버그가 가장 많이 나온 LLM 응답 파서부터 단위 테스트를 작성하고 있습니다. 진단 Repository는 형식 보정·화이트리스트·범위 검증 규칙을 75개 테스트로 고정했고, 그 과정에서 쓰지 않던 필드(confidence)가 진단 전체를 실패시킬 수 있다는 걸 발견해 제거했습니다.
-- **다음에는**: 버그를 고칠 때는 **재현 테스트를 먼저** 쓰고, 문제 출제 파서·프롬프트 빌더 테스트를 이어서 작성한 뒤 GitHub Actions로 push마다 `flutter test`를 자동 실행합니다.
+- **만회**: 버그가 가장 많이 나온 LLM 응답 파서부터 시작해 UseCase·ViewModel까지 186개를 작성하고, push마다 GitHub Actions로 실행되게 했습니다. 테스트를 먼저 깔아 둔 덕에 파서 예외 통일 리팩토링을 동작 변화 걱정 없이 진행했고, 쓰지 않던 confidence 필드가 진단 전체를 실패시킬 수 있다는 것도 이 과정에서 찾아 제거했습니다.
+- **다음에는**: 버그를 고칠 때는 **재현 테스트를 먼저** 씁니다.
 
 <br>
 
