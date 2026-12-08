@@ -4,7 +4,7 @@ import 'package:auth_buttons/auth_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:hontudy/presentation/core/terms_link.dart';
+import 'package:hontudy/presentation/core/link/terms_link.dart';
 import 'package:hontudy/presentation/viewmodels/sign_in_viewmodel.dart';
 import 'package:hontudy/presentation/views/component/terms_agreement_sheet.dart';
 import '../../../domain/models/user.dart';

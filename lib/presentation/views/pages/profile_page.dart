@@ -1,3 +1,4 @@
+import 'package:hontudy/presentation/core/link/notice.dart';
 import 'package:hontudy/presentation/views/route/app_router.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
@@ -5,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hontudy/domain/exceptions.dart';
 import 'package:hontudy/domain/models/diagnosis_profile.dart';
 import 'package:hontudy/domain/models/user.dart';
-import 'package:hontudy/presentation/core/terms_link.dart';
+import 'package:hontudy/presentation/core/link/terms_link.dart';
 import 'package:hontudy/presentation/core/theme/context_theme_extension.dart';
 import 'package:hontudy/presentation/core/theme/shape.dart';
 import 'package:hontudy/presentation/core/theme/text_type.dart';
@@ -112,6 +113,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           _DiagnosisCard(diagnosis: diagnosis, onRediagnose: _rediagnose),
           const SizedBox(height: 16),
           _SettingsCard(
+            onNotice: openNoticePage,
             onTerms: openTermsPage,
             onSignOut: _signOut,
             onDeleteAccount: _deleteAccount,
@@ -457,12 +459,14 @@ class _RediagnoseRow extends StatelessWidget {
 }
 
 class _SettingsCard extends StatelessWidget {
+  final VoidCallback onNotice;
   final VoidCallback onTerms;
   final VoidCallback onSignOut;
   final VoidCallback onDeleteAccount;
   final VoidCallback onContactUs;
 
   const _SettingsCard({
+    required this.onNotice,
     required this.onTerms,
     required this.onSignOut,
     required this.onDeleteAccount,
@@ -486,6 +490,8 @@ class _SettingsCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
+          _SettingsRow(label: '공지사항', onTap: onNotice),
+          const DividerWidget(),
           _SettingsRow(label: '개인정보 및 이용약관', onTap: onTerms),
           const DividerWidget(),
           _SettingsRow(label: '문의하기', onTap: onContactUs),

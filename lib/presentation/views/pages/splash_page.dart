@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:hontudy/domain/models/app_update.dart';
 import 'package:hontudy/domain/use_cases/determine_next_route_use_case.dart';
-import 'package:hontudy/presentation/core/store_link.dart';
+import 'package:hontudy/presentation/core/link/store_link.dart';
 import 'package:hontudy/presentation/state/splash_state.dart';
 import 'package:hontudy/presentation/views/component/dialog_widget.dart';
 import 'package:hontudy/presentation/views/component/primary_button.dart';
